@@ -14,6 +14,7 @@ Figuras:
   fig_evaluacion_fisica_*.png       trayectorias medidas y pareo con la simulación
   fig_obstaculos_moviles_sim.png    costo e intervención con obstáculos móviles
   fig_episodio_instantanea.png      instantánea de un episodio de la política de referencia
+  fig_perfil_radial.png             cobertura según la distancia a la pared más cercana
 
 Mismo estilo que regenerar_figuras_tesis.py: cobertura en porcentaje, punto
 decimal, sin títulos de trabajo y tamaño igual al impreso.
@@ -433,6 +434,50 @@ def figura_instantanea() -> None:
     print("figura →", SALIDA / "fig_episodio_instantanea.png")
 
 
+# ---------------------------------------------------------------------------
+# 9. fig_perfil_radial.png (mapa espacial, 4 estrategias × 100 semillas)
+# ---------------------------------------------------------------------------
+def figura_perfil_radial() -> None:
+    filas = leer_csv(EXP / "expK_mapa_espacial" / "resultados" / "expK_perfil_radial.csv")
+    assert len(filas) == 32, len(filas)
+    # Mismos colores por estrategia que fig_resultados_CUATRO.png.
+    estrategias = (("madrl", "MADRL (CTDE)", SERIE_A, "o"),
+                   ("piramidal", "Voronoi + PSO", SERIE_C, "s"),
+                   ("heuristica", "Vecino más cercano", GRIS, "^"),
+                   ("aleatoria", "Política aleatoria", SERIE_B, "D"))
+    perfil = {}
+    for clave, *_ in estrategias:
+        banda = sorted((f for f in filas if f["estrategia"] == clave), key=lambda f: int(f["banda"]))
+        assert len(banda) == 8, (clave, len(banda))
+        perfil[clave] = {
+            "centro": np.array([float(f["centro_m"]) for f in banda]),
+            "media": 100 * np.array([float(f["cobertura_media"]) for f in banda]),
+            "bajo": 100 * np.array([float(f["ic95_lo"]) for f in banda]),
+            "alto": 100 * np.array([float(f["ic95_hi"]) for f in banda]),
+        }
+    # Las dos bandas más centrales, donde la tesis dice que ambas arquitecturas coinciden.
+    comprobar("MADRL, banda 7", perfil["madrl"]["media"][6], 61.4, 0.05)
+    comprobar("Voronoi, banda 7", perfil["piramidal"]["media"][6], 61.3, 0.05)
+    comprobar("MADRL, banda 8", perfil["madrl"]["media"][7], 61.8, 0.05)
+    comprobar("Voronoi, banda 8", perfil["piramidal"]["media"][7], 61.8, 0.05)
+
+    fig, eje = plt.subplots(figsize=tam(0.8, 1.6))
+    for clave, rotulo, color, marcador in estrategias:
+        p = perfil[clave]
+        eje.fill_between(p["centro"], p["bajo"], p["alto"], color=color, alpha=0.18, linewidth=0)
+        eje.plot(p["centro"], p["media"], color=color, marker=marcador, markersize=4,
+                 linewidth=1.3, label=rotulo)
+    eje.axvline(0.30, color=GRIS, linestyle=":", linewidth=1)
+    eje.text(0.32, 3, "banda perimetral, 0.30 m", ha="left", va="bottom", fontsize=7.5, color=GRIS)
+    eje.set_xlabel("Distancia a la pared más cercana [m]")
+    eje.set_ylabel("Cobertura AoI final [%]")
+    eje.set_xlim(0, 1.5)
+    eje.set_ylim(0, 80)
+    eje.grid(alpha=0.3, linewidth=0.5)
+    eje.legend(frameon=False, loc="center left", bbox_to_anchor=(1.01, 0.5))
+    guardar(fig, "fig_perfil_radial.png")
+
+
 if __name__ == "__main__":
     figura_hiperparametros()
     figura_bordes()
@@ -442,3 +487,4 @@ if __name__ == "__main__":
     figura_evaluacion_fisica()
     figura_obstaculos_moviles()
     figura_instantanea()
+    figura_perfil_radial()
