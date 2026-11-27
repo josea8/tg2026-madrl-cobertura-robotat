@@ -1255,6 +1255,16 @@ del 2026-09-24», debajo de la tabla siguiente.
 contra RECOMPENSA y no cobertura: λ_cbf −0.76, n_epochs +0.48, n_steps_exp
 +0.33, λ_entropy +0.28.
 
+**⚠ Revisión 2026-11-27 (empates).** `n_epochs` y `n_steps_exp` son enteros y
+tienen empates entre las 10 pruebas completadas del estudio original. Con
+rangos promedio, que es lo que calcula `scipy.stats.spearmanr`, dan +0.45 y
++0.30. Los +0.48 y +0.33 de arriba dependen del orden en que se rompan los
+empates: según ese orden salen entre +0.38 y +0.50, y entre +0.20 y +0.39.
+λ_cbf y λ_entropy no tienen empates y quedan en −0.76 y +0.28. De los ocho
+hiperparámetros restantes, el mayor es λ_gradient, con −0.20. El trabajo
+escrito usa +0.45 y +0.30, y `codigo/figuras_tesis/figuras_ilustrativas.py`
+los comprueba al generar la figura.
+
 **⚠ Revisión 2026-09-24 (depende de λ).** Contra la recompensa, la
 correlación de los λ es en parte mecánica. El entorno de evaluación del estudio
 original usa los pesos de la propia prueba (`train.py:705-710`), y
