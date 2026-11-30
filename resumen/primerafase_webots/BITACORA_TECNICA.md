@@ -1640,6 +1640,18 @@ cobertura de anillo no es interpretable como déficit puro de la estrategia. Las
 comparaciones ENTRE estrategias y ENTRE condiciones sí lo son, porque comparten
 el sorteo y el sesgo es constante.
 
+**⚠ Revisión 2026-11-29 (región de arranque).** El margen de 0.30 m es el de
+los objetivos dinámicos (`concentration_dynamics.py`, `margen = 0.10·arena`).
+Los agentes se sortean en `_sortear_poses_iniciales` con
+`margen = 0.15·arena = 0.45 m`, o sea en `[0.45, 2.55]²`. Comprobado al
+reiniciar el entorno con las semillas 420000 a 420099: los agentes arrancan
+entre 0.4503 y 2.5463 m y los objetivos entre 0.3003 y 2.6958 m. La confusión
+de (b) se mantiene y abarca más: todo el anillo de 0.30 m queda dentro de la
+región donde ningún agente nace, que llega hasta 0.45 m de cada pared, y la
+frontera del sorteo ya no coincide con `ANCHO_ANILLO`. El trabajo escrito usa
+[0.45, 2.55] m. El encabezado de `correr_experimento_K.py` y
+`resumen_experimento_K.txt` conservan el dato anterior.
+
 **(c) Resolución.** Declarada arriba; las bandas son 4× la celda, así que el
 perfil no está limitado por la discretización.
 
