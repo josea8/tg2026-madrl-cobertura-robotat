@@ -759,8 +759,32 @@ que dichos valores responden a la latencia del enlace inalámbrico. La política
 del presente trabajo emite comandos de hasta $0{.}31$~m/s y $6{.}28$~rad/s,
 valores tomados de las especificaciones del motor.
 
-El Anexo~\ref{anx:calibracion} contrasta ambos regímenes expresados en
+El Cuadro~\ref{tab:regimen_velocidad} contrasta ambos regímenes expresados en
 velocidades de rueda, empleando la geometría del robot físico.
+
+\begin{table}[h]
+    \centering\captionsetup{width=0.85\linewidth}
+    \caption{Velocidad de rueda que exigen el régimen del material de
+             referencia y el espacio de acciones de la política}
+    \begin{tabular}{llccc}
+        \textbf{Régimen} & \textbf{Caso} & \textbf{Rueda [rpm]} &
+        \textbf{Sobre 200} & \textbf{Sobre 400} \\
+        \hline
+        Referencia & avance a $0{.}07$~m/s & $41{.}8$ & $0{.}21$ & $0{.}10$ \\
+        Referencia & giro a $1{.}0$~rad/s & $28{.}6$ & $0{.}14$ & $0{.}07$ \\
+        Referencia & peor combinación & $70{.}4$ & $0{.}35$ & $0{.}18$ \\
+        Política & avance a $0{.}31$~m/s & $185{.}0$ & $0{.}93$ & $0{.}46$ \\
+        Política & giro a $6{.}28$~rad/s & $180{.}0$ & $0{.}90$ & $0{.}45$ \\
+        Política & peor combinación & $365{.}0$ & $1{.}83$ & $0{.}91$ \\
+    \end{tabular}
+    \note{Velocidad de la rueda más exigida, con radio de rueda de $0{.}016$~m y
+          semiancho del eje de $0{.}048$~m. La peor combinación suma la velocidad
+          lineal y la angular máximas. Las dos últimas columnas son adimensionales
+          y dan la razón de esa velocidad respecto del límite operativo de
+          $200$~rpm del material de referencia y de la saturación de $400$~rpm de
+          la función de actuación del laboratorio. Elaboración propia.}
+    \label{tab:regimen_velocidad}
+\end{table}
 
 La combinación más exigente del espacio de acciones de la política excede en
 un factor de $1{.}83$ el límite operativo adoptado en el material de
