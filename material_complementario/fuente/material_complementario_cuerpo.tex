@@ -605,7 +605,7 @@ la corrección de la capa de comunicación.
 % -----------------------------------------------------------------------------
 
 Esta sección desarrolla el barrido sobre el peso de penalización por
-proximidad, cuyo resultado se enuncia en el Capítulo~\ref{cap:resultados}.
+proximidad, cuyo resultado se enuncia en la Sección~\ref{sec:filtro_cbf}.
 
 % =============================================================================
  
@@ -637,8 +637,10 @@ comparación.
 \end{table}
  
  
-El incremento del peso de penalización degradó de manera simultánea la
-cobertura, en $0{.}089$ puntos, y la tasa de colisiones, que se duplicó. Este comportamiento resulta contraintuitivo,
+El incremento del peso de penalización bajó la cobertura en $0{.}089$ puntos y no
+redujo la tasa de colisiones, cuya media pasó de $0{.}200$ a $0{.}433$ por episodio.
+Como cada valor del peso tiene una sola corrida de entrenamiento y la evaluación usa
+30 episodios, el resultado es un indicio y no una comparación concluyente. Este comportamiento resulta contraintuitivo,
 dado que el término penalizado es precisamente el que la métrica de seguridad
 cuantifica. La interpretación propuesta es que una penalización excesiva
 induce políticas de evitación conservadoras que restringen el desplazamiento de
@@ -647,7 +649,7 @@ al concentrar a los agentes en configuraciones espaciales menos favorables,
 tampoco reduce los encuentros próximos.
  
 Un fenómeno análogo se observó posteriormente al introducir una penalización
-por proximidad a las paredes, según se documenta en el Capítulo~\ref{cap:transferencia}. Ambas observaciones convergen en una conclusión metodológica:
+por proximidad a las paredes, según se documenta en el Capítulo~\ref{cap:transferencia}. Ambas observaciones apuntan a la misma conclusión metodológica:
 los pesos de la función de recompensa interactúan de manera no monótona, de
 modo que su ajuste requiere validación empírica y no admite selección por
 razonamiento sobre el término penalizado de forma aislada.
@@ -726,13 +728,13 @@ Anexo~\ref{anx:verificacion}.
 
 
 La evaluación de la política sobre configuraciones de uno, dos y cinco agentes
-revela que la tasa de atascamiento escala con la densidad, como muestra el
-Anexo~\ref{anx:cuadros_sim}.
+revela que la tasa de atascamiento escala con la densidad, como muestra la
+Sección~\ref{sec:multiagente}.
 
 El incremento no se explica únicamente por la mayor cantidad de agentes
 expuestos, dado que la tasa se expresa por agente-episodio y aun así se
-triplica entre una y cinco unidades. La columna de distancia al borde provee
-el mecanismo: a mayor número de agentes, menor es el espacio libre disponible
+triplica entre una y cinco unidades. La distancia mínima al borde provee
+el mecanismo, ya que su media bajó de $0{.}43$~m con dos agentes a $0{.}21$~m con cinco: a mayor número de agentes, menor es el espacio libre disponible
 y más próximos a los límites operan los robots, con lo cual aumenta la
 frecuencia con que se alcanza la condición que desencadena el atascamiento.
 
@@ -831,7 +833,7 @@ física, esta comparación constituye la única directamente válida entre
 variantes, dado que las evaluaciones realizadas en el entorno de entrenamiento
 emplean, cada una, su propia dinámica de borde.
 
-La configuración que combina el entrenamiento con bordes bloqueantes y el filtro de barrera de ejecución es la mejor en seguridad y en progreso, porque es la única sin ninguna colisión en las 18 semillas y tiene la menor tasa de atascamiento. También alcanza la cobertura más alta del conjunto, aunque su ventaja sobre la variante de alineación geométrica, $0{.}3199 \pm 0{.}0830$ frente a $0{.}3107 \pm 0{.}0644$, está dentro de la dispersión de ambas y por eso no sirve como criterio de selección. Ninguna variante posterior de reentrenamiento la superó en seguridad ni en progreso, con filtro o sin él. El Anexo~\ref{subsec:escape} agrega sobre esta configuración la tercera capa, que resuelve el atascamiento residual.
+La configuración que combina el entrenamiento con bordes bloqueantes y el filtro de barrera de ejecución es la mejor en seguridad y en progreso, porque es la única sin ninguna colisión en las 18 semillas y tiene la menor tasa de atascamiento. También alcanza la cobertura más alta del conjunto, aunque su ventaja sobre la variante de alineación geométrica, $0{.}3199 \pm 0{.}0855$ frente a $0{.}3107 \pm 0{.}0662$, está dentro de la dispersión de ambas y por eso no sirve como criterio de selección. Ninguna variante posterior de reentrenamiento la superó en seguridad ni en progreso, con filtro o sin él. El Anexo~\ref{subsec:escape} agrega sobre esta configuración la tercera capa, que resuelve el atascamiento residual.
 
 La variante de alineación geométrica alcanza la segunda mejor cobertura del conjunto aunque tiene la peor tasa de atascamiento. Las dos cosas son compatibles, porque los agentes que siguen operando cubren bien el área y los atascados dejan de aportar. Por eso, la cobertura sola no basta como criterio de selección para el despliegue físico.
 
@@ -923,13 +925,13 @@ Cada agente accedió únicamente a su propia pose y a la de los agentes situados
 
 \subsection*{Construcción de la observación}
 
-La información disponible se transformó en el vector de observación $o_i \in \mathbb{R}^{24}$, compuesto por cuatro bloques concatenados cuya composición detallada se presenta en el Anexo~\ref{sec:ciclo_decision}.
+La información disponible se transformó en el vector de observación $o_i \in \mathbb{R}^{24}$, compuesto por cuatro bloques concatenados cuya composición detallada se presenta en la Sección~\ref{sec:ciclo_decision}.
 
 Dos decisiones de diseño de dicha construcción merecen justificación explícita, por cuanto condicionan la transferibilidad de la política.
 
 La primera concierne al bloque de vecindad. El número de vecinos visibles varía en el transcurso del episodio, mientras que la entrada de la red debe tener dimensión fija. La solución adoptada consiste en describir cada vecino mediante ocho magnitudes y promediar dichos descriptores sobre el conjunto de vecinos visibles, según se desarrolla en la Sección~\ref{sec:encoder}. El promedio es invariante tanto al número de vecinos como al orden en que se enumeren, y el bloque completo se anula cuando el agente no dispone de vecinos dentro de su radio.
 
-La segunda es respecto al marco de referencia. Las magnitudes del bloque de vecindad se expresaron en el marco del propio agente y no en el marco global, por cuanto un agente descentralizado no conoce su orientación absoluta, mientras que una representación relativa mantiene su significado con independencia de la orientación del marco del laboratorio.
+La segunda es respecto al marco de referencia. Las magnitudes del bloque de vecindad se expresaron en el marco del propio agente y no en el marco global, porque una representación relativa mantiene su significado con independencia de la orientación del marco del laboratorio.
 
 La normalización de la posición respecto de las dimensiones del área de trabajo convierte a la transformación entre el marco nativo de cada entorno y el marco del entrenamiento en una operación crítica, dado que un desplazamiento del origen sitúa las componentes fuera del intervalo esperado por la política.
 
